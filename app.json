@@ -24,6 +24,18 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/react-native-vector-icons/Fonts/FontAwesome.ttf",
+            "node_modules/react-native-vector-icons/Fonts/MaterialIcons.ttf",
+            "node_modules/react-native-vector-icons/Fonts/Ionicons.ttf"
+          ]
+        }
+      ]
+    ]
   }
 }
