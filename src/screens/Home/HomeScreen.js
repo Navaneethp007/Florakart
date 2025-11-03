@@ -1,3 +1,4 @@
+// screens/home/HomeScreen.jsx
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -6,9 +7,10 @@ import {
   FlatList,
   TouchableOpacity,
   SafeAreaView,
+  StatusBar,
 } from 'react-native';
-import { FontAwesome as Icon } from '@expo/vector-icons';
-import { COLORS, SIZES } from '../../constants/theme';
+import { FontAwesome } from '@expo/vector-icons';
+import { COLORS, SIZES, SHADOWS, FONTS } from '../../constants/theme';
 import { PRODUCTS, CATEGORIES } from '../../constants/data';
 import ProductBanner from '../../components/product/ProductBanner';
 import ProductCard from '../../components/product/ProductCard';
@@ -49,28 +51,48 @@ const HomeScreen = ({ navigation }) => {
 
   const renderHeader = () => (
     <View>
+      {/* Top Bar */}
       <View style={styles.topBar}>
-        <View>
-          <Text style={styles.greeting}>Hello, {user?.name || 'Guest'}!</Text>
-          <Text style={styles.subtitle}>What are you looking for?</Text>
+        <View style={styles.userInfo}>
+          <View style={styles.avatarContainer}>
+            <FontAwesome name="user-circle" size={40} color={COLORS.primary} />
+          </View>
+          <View style={styles.greetingContainer}>
+            <Text style={styles.greetingLabel}>Welcome back,</Text>
+            <Text style={styles.userName}>{user?.name || 'Guest'}</Text>
+          </View>
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-          <Icon name="sign-out" size={24} color={COLORS.danger} />
+        <TouchableOpacity 
+          onPress={handleLogout} 
+          style={styles.logoutButton}
+          activeOpacity={0.7}
+        >
+          <FontAwesome name="sign-out" size={20} color={COLORS.danger} />
         </TouchableOpacity>
       </View>
 
+      {/* Banner */}
       <ProductBanner />
 
-      <Input
-        placeholder="Search products..."
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        icon="search"
-        containerStyle={styles.searchInput}
-      />
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <Input
+          placeholder="Search products..."
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          icon="search"
+          variant="filled"
+        />
+      </View>
 
+      {/* Categories */}
       <View style={styles.categoriesContainer}>
-        <Text style={styles.sectionTitle}>Categories</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Categories</Text>
+          <TouchableOpacity>
+            <Text style={styles.seeAll}>See All</Text>
+          </TouchableOpacity>
+        </View>
         <FlatList
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -83,17 +105,18 @@ const HomeScreen = ({ navigation }) => {
                 selectedCategory === item.name && styles.categoryChipActive,
               ]}
               onPress={() => setSelectedCategory(item.name)}
+              activeOpacity={0.7}
             >
-              <Icon
-                name={item.icon}
-                size={16}
-                color={
-                  selectedCategory === item.name
-                    ? COLORS.white
-                    : COLORS.primary
-                }
-                style={styles.categoryIcon}
-              />
+              <View style={[
+                styles.categoryIconWrapper,
+                selectedCategory === item.name && styles.categoryIconWrapperActive,
+              ]}>
+                <FontAwesome
+                  name={item.icon}
+                  size={18}
+                  color={selectedCategory === item.name ? COLORS.white : COLORS.primary}
+                />
+              </View>
               <Text
                 style={[
                   styles.categoryText,
@@ -107,19 +130,27 @@ const HomeScreen = ({ navigation }) => {
         />
       </View>
 
+      {/* Products Header */}
       <View style={styles.productsHeader}>
-        <Text style={styles.sectionTitle}>
-          {selectedCategory === 'All' ? 'All Products' : selectedCategory}
-        </Text>
-        <Text style={styles.productCount}>
-          {filteredProducts.length} item{filteredProducts.length !== 1 ? 's' : ''}
-        </Text>
+        <View>
+          <Text style={styles.sectionTitle}>
+            {selectedCategory === 'All' ? 'All Products' : selectedCategory}
+          </Text>
+          <Text style={styles.productCount}>
+            {filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''} available
+          </Text>
+        </View>
+        <TouchableOpacity style={styles.filterButton}>
+          <FontAwesome name="filter" size={16} color={COLORS.primary} />
+        </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
+      
       <FlatList
         data={filteredProducts}
         keyExtractor={(item) => item.id.toString()}
@@ -132,21 +163,21 @@ const HomeScreen = ({ navigation }) => {
         )}
         ListHeaderComponent={renderHeader}
         contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator={false} 
       />
 
       {/* Floating Cart Button */}
-      <TouchableOpacity
-        style={styles.cartButton}
-        onPress={() => navigation.navigate('Cart')}
-      >
-        <Icon name="shopping-cart" size={24} color={COLORS.white} />
-        {cartCount > 0 && (
+        <TouchableOpacity
+          style={styles.cartButton}
+          onPress={() => navigation.navigate('Cart')}
+          activeOpacity={0.9}
+        >
+          <FontAwesome name="shopping-cart" size={24} color={COLORS.white} />
           <View style={styles.cartBadge}>
             <Text style={styles.cartBadgeText}>{cartCount}</Text>
           </View>
-        )}
-      </TouchableOpacity>
+        </TouchableOpacity>
+      
     </SafeAreaView>
   );
 };
@@ -157,60 +188,106 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   listContent: {
-    padding: SIZES.padding,
+    paddingHorizontal: SIZES.padding,
+    paddingBottom: 100,
+  },
+   row: {
+    justifyContent: 'space-between',
+  },
+  columnWrapper: {
+    justifyContent: 'space-between',
+    marginBottom: SIZES.space4,
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: SIZES.marginLarge,
+    alignItems: 'center',
+    marginBottom: SIZES.space6,
+    marginTop: SIZES.space4,
   },
-  greeting: {
-    fontSize: SIZES.xxl,
-    fontWeight: '700',
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  avatarContainer: {
+    marginRight: SIZES.space3,
+  },
+  greetingContainer: {
+    justifyContent: 'center',
+  },
+  greetingLabel: {
+    fontSize: SIZES.sm,
+    color: COLORS.textTertiary,
+    fontWeight: FONTS.weights.regular,
+  },
+  userName: {
+    fontSize: SIZES.lg,
+    fontWeight: FONTS.weights.bold,
     color: COLORS.textPrimary,
-  },
-  subtitle: {
-    fontSize: SIZES.base,
-    color: COLORS.textSecondary,
-    marginTop: 4,
   },
   logoutButton: {
-    padding: 8,
+    width: 44,
+    height: 44,
+    borderRadius: SIZES.radiusMedium,
+    backgroundColor: COLORS.dangerBg,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  searchInput: {
-    marginBottom: SIZES.margin,
+  searchContainer: {
+    marginBottom: SIZES.space6,
   },
   categoriesContainer: {
-    marginBottom: SIZES.marginLarge,
+    marginBottom: SIZES.space6,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SIZES.space4,
   },
   sectionTitle: {
-    fontSize: SIZES.lg,
-    fontWeight: '700',
+    fontSize: SIZES.xl,
+    fontWeight: FONTS.weights.bold,
     color: COLORS.textPrimary,
-    marginBottom: SIZES.margin,
+  },
+  seeAll: {
+    fontSize: SIZES.sm,
+    color: COLORS.primary,
+    fontWeight: FONTS.weights.semiBold,
   },
   categoryChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: SIZES.padding,
-    paddingVertical: SIZES.paddingSmall,
-    borderRadius: SIZES.radiusFull,
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.primary,
-    marginRight: SIZES.marginSmall,
+    paddingHorizontal: SIZES.space4,
+    paddingVertical: SIZES.space3,
+    borderRadius: SIZES.radiusLarge,
+    backgroundColor: COLORS.surface,
+    marginRight: SIZES.space3,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    ...SHADOWS.xs,
   },
   categoryChipActive: {
     backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+    ...SHADOWS.small,
   },
-  categoryIcon: {
-    marginRight: 6,
+  categoryIconWrapper: {
+    width: 32,
+    height: 32,
+    borderRadius: SIZES.radiusMedium,
+    backgroundColor: COLORS.primaryTransparent,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: SIZES.space2,
+  },
+  categoryIconWrapperActive: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
   categoryText: {
     fontSize: SIZES.sm,
-    color: COLORS.primary,
-    fontWeight: '600',
+    color: COLORS.textPrimary,
+    fontWeight: FONTS.weights.semiBold,
   },
   categoryTextActive: {
     color: COLORS.white,
@@ -219,47 +296,53 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: SIZES.margin,
+    marginBottom: SIZES.space4,
   },
   productCount: {
     fontSize: SIZES.sm,
-    color: COLORS.textSecondary,
+    color: COLORS.textTertiary,
+    marginTop: SIZES.space1,
+  },
+  filterButton: {
+    width: 40,
+    height: 40,
+    borderRadius: SIZES.radiusMedium,
+    backgroundColor: COLORS.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   cartButton: {
     position: 'absolute',
     bottom: 30,
     right: 20,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 64,
+    height: 64,
+    borderRadius: SIZES.radiusFull,
     backgroundColor: COLORS.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 4.65,
-    elevation: 8,
+    ...SHADOWS.large,
   },
   cartBadge: {
     position: 'absolute',
     top: -5,
     right: -5,
     backgroundColor: COLORS.danger,
-    borderRadius: 12,
+    borderRadius: SIZES.radiusFull,
     minWidth: 24,
     height: 24,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 6,
+    borderWidth: 2,
+    borderColor: COLORS.white,
   },
   cartBadgeText: {
     color: COLORS.white,
     fontSize: SIZES.xs,
-    fontWeight: '700',
+    fontWeight: FONTS.weights.bold,
   },
 });
 

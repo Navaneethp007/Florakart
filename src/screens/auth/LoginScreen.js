@@ -5,11 +5,10 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  KeyboardAvoidingView,
-  Platform,
   TouchableOpacity,
   Alert,
   StatusBar,
+  Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FontAwesome } from '@expo/vector-icons';
@@ -23,6 +22,7 @@ const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [gstin, setGstin] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
@@ -53,149 +53,147 @@ const LoginScreen = ({ navigation }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleLogin = async () => {
+  const handleLogin = async() => {
     if (!validate()) return;
 
     setLoading(true);
 
-    // Simulate API call
     setTimeout(() => {
-      login({ email, gstin });
+    //   login({ email, gstin });
+      login({ email, gstin, name: email.split('@')[0] }); 
       setLoading(false);
       Alert.alert('Success', 'Login successful!');
-      navigation.replace('Main');
+    //   navigation.replace('Main');
     }, 1000);
   };
 
   return (
-    <>
+    <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
       
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      {/* Header with Gradient */}
+      <LinearGradient
+        colors={GRADIENTS.primary}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.header}
       >
-        {/* Header with Gradient */}
-        <LinearGradient
-          colors={GRADIENTS.primary}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.header}
-        >
-          <View style={styles.logoContainer}>
-            <View style={styles.iconWrapper}>
-              <FontAwesome name="shopping-bag" size={40} color={COLORS.white} />
-            </View>
-            <Text style={styles.appName}>Florakart</Text>
+        <View style={styles.logoContainer}>
+          <View style={styles.iconWrapper}>
+            <FontAwesome name="shopping-bag" size={40} color={COLORS.white} />
           </View>
-          <Text style={styles.headerTitle}>Welcome Back!</Text>
-          <Text style={styles.headerSubtitle}>
-            Sign in to continue shopping
-          </Text>
-        </LinearGradient>
+          <Text style={styles.appName}>Florakart</Text>
+        </View>
+        <Text style={styles.headerTitle}>Welcome Back!</Text>
+        <Text style={styles.headerSubtitle}>
+          Sign in to continue shopping
+        </Text>
+      </LinearGradient>
 
-        {/* Form Content */}
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
-          <View style={styles.formCard}>
-            <View style={styles.form}>
-              {/* Email Input */}
-              <Input
-                label="Email Address"
-                placeholder="Enter your email"
-                value={email}
-                onChangeText={setEmail}
-                error={errors.email}
-                icon="envelope"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                variant="outlined"
-              />
+      {/* Form Content */}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        bounces={false}
+      >
+        <View style={styles.formCard}>
+          <View style={styles.form}>
+            {/* Email Input */}
+            <Input
+              label="Email Address"
+              placeholder="Enter your email"
+              value={email}
+              onChangeText={setEmail}
+              error={errors.email}
+              icon="envelope"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              variant="outlined"
+            />
 
-              {/* GSTIN Input */}
-              <Input
-                label="GSTIN"
-                placeholder="Enter your GSTIN"
-                value={gstin}
-                onChangeText={setGstin}
-                error={errors.gstin}
-                icon="file-text"
-                autoCapitalize="characters"
-                variant="outlined"
-                maxLength={15}
-              />
+            {/* GSTIN Input */}
+            <Input
+              label="GSTIN"
+              placeholder="Enter your GSTIN"
+              value={gstin}
+              onChangeText={setGstin}
+              error={errors.gstin}
+              icon="file-text"
+              autoCapitalize="characters"
+              variant="outlined"
+              maxLength={15}
+            />
 
-              {/* Password Input */}
-              <Input
-                label="Password"
-                placeholder="Enter your password"
-                value={password}
-                onChangeText={setPassword}
-                error={errors.password}
-                icon="lock"
-                secureTextEntry
-                variant="outlined"
-              />
+            {/* Password Input */}
+            <Input
+              label="Password"
+              placeholder="Enter your password"
+              value={password}
+              onChangeText={setPassword}
+              error={errors.password}
+              icon="lock"
+              secureTextEntry
+              showPassword={showPassword}
+              onTogglePassword={() => setShowPassword(!showPassword)}
+              variant="outlined"
+            />
 
-              {/* Forgot Password */}
+            {/* Forgot Password */}
+            <TouchableOpacity
+              style={styles.forgotButton}
+              onPress={() => navigation.navigate('ForgotPassword')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.forgotText}>Forgot Password?</Text>
+            </TouchableOpacity>
+
+            {/* Login Button */}
+            <Button
+              title="Sign In"
+              onPress={handleLogin}
+              loading={loading}
+              gradient={true}
+              fullWidth
+              icon="sign-in"
+              iconPosition="right"
+              style={styles.loginButton}
+            />
+
+            {/* Divider */}
+            <View style={styles.divider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>OR</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            {/* Social Login Buttons */}
+            <View style={styles.socialButtons}>
+              <TouchableOpacity style={styles.socialButton} activeOpacity={0.8}>
+                <FontAwesome name="google" size={20} color="#DB4437" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.socialButton} activeOpacity={0.8}>
+                <FontAwesome name="facebook" size={20} color="#4267B2" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.socialButton} activeOpacity={0.8}>
+                <FontAwesome name="apple" size={20} color={COLORS.black} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Sign Up Link */}
+            <View style={styles.signupContainer}>
+              <Text style={styles.signupText}>Don't have an account? </Text>
               <TouchableOpacity
-                style={styles.forgotButton}
-                onPress={() => navigation.navigate('ForgotPassword')}
+                onPress={() => navigation.navigate('Signup')}
                 activeOpacity={0.7}
               >
-                <Text style={styles.forgotText}>Forgot Password?</Text>
+                <Text style={styles.signupLink}>Sign Up</Text>
               </TouchableOpacity>
-
-              {/* Login Button */}
-              <Button
-                title="Sign In"
-                onPress={handleLogin}
-                loading={loading}
-                gradient={true}
-                fullWidth
-                icon="sign-in"
-                iconPosition="right"
-                style={styles.loginButton}
-              />
-
-              {/* Divider */}
-              <View style={styles.divider}>
-                <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>OR</Text>
-                <View style={styles.dividerLine} />
-              </View>
-
-              {/* Social Login Buttons */}
-              <View style={styles.socialButtons}>
-                <TouchableOpacity style={styles.socialButton} activeOpacity={0.8}>
-                  <FontAwesome name="google" size={20} color="#DB4437" />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.socialButton} activeOpacity={0.8}>
-                  <FontAwesome name="facebook" size={20} color="#4267B2" />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.socialButton} activeOpacity={0.8}>
-                  <FontAwesome name="apple" size={20} color={COLORS.black} />
-                </TouchableOpacity>
-              </View>
-
-              {/* Sign Up Link */}
-              <View style={styles.signupContainer}>
-                <Text style={styles.signupText}>Don't have an account? </Text>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('Signup')}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.signupLink}>Sign Up</Text>
-                </TouchableOpacity>
-              </View>
             </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </>
+        </View>
+      </ScrollView>
+    </View>
   );
 };
 
@@ -205,7 +203,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    paddingTop: SIZES.space12,
+    paddingTop: Platform.OS === 'ios' ? SIZES.space12 : SIZES.space8,
     paddingBottom: SIZES.space8,
     paddingHorizontal: SIZES.containerPadding,
     borderBottomLeftRadius: SIZES.radiusXXL,
@@ -245,6 +243,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingTop: SIZES.space6,
+    paddingBottom: SIZES.space8,
   },
   formCard: {
     backgroundColor: COLORS.surface,

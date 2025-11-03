@@ -1,15 +1,18 @@
+// screens/auth/SignupScreen.jsx
 import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  KeyboardAvoidingView,
-  Platform,
   TouchableOpacity,
   Alert,
+  StatusBar,
+  Platform,
 } from 'react-native';
-import { COLORS, SIZES } from '../../constants/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { FontAwesome } from '@expo/vector-icons';
+import { COLORS, SIZES, SHADOWS, FONTS, GRADIENTS } from '../../constants/theme';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import useAuthStore from '../../store/useAuthStore';
@@ -30,6 +33,8 @@ const SignupScreen = ({ navigation }) => {
     password: '',
     confirmPassword: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
@@ -37,7 +42,6 @@ const SignupScreen = ({ navigation }) => {
 
   const updateField = (field, value) => {
     setFormData({ ...formData, [field]: value });
-    // Clear error when user starts typing
     if (errors[field]) {
       setErrors({ ...errors, [field]: null });
     }
@@ -86,12 +90,11 @@ const SignupScreen = ({ navigation }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSignup = async () => {
+  const handleSignup = () => {
     if (!validate()) return;
 
     setLoading(true);
 
-    // Simulate API call
     setTimeout(() => {
       signup({
         name: formData.name,
@@ -100,103 +103,148 @@ const SignupScreen = ({ navigation }) => {
         gstin: formData.gstin,
       });
       setLoading(false);
-      Alert.alert('Success', 'Registration successful!', [
-        { text: 'OK', onPress: () => navigation.replace('Main') },
-      ]);
+      Alert.alert('Success', 'Registration successful!');
     }, 1000);
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+      
+      {/* Header with Gradient */}
+      <LinearGradient
+        colors={GRADIENTS.primary}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.header}
+      >
+        <TouchableOpacity 
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+          activeOpacity={0.7}
+        >
+          <FontAwesome name="arrow-left" size={24} color={COLORS.white} />
+        </TouchableOpacity>
+        
+        <View style={styles.headerContent}>
+          <Text style={styles.headerTitle}>Create Account</Text>
+          <Text style={styles.headerSubtitle}>Join us today!</Text>
+        </View>
+      </LinearGradient>
+
+      {/* Form Content */}
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        bounces={false}
       >
-        <View style={styles.header}>
-          <Text style={styles.title}>Create Account</Text>
-          <Text style={styles.subtitle}>Sign up to get started</Text>
-        </View>
+        <View style={styles.formCard}>
+          <View style={styles.form}>
+            {/* Name Input */}
+            <Input
+              label="Full Name"
+              placeholder="Enter your full name"
+              value={formData.name}
+              onChangeText={(text) => updateField('name', text)}
+              error={errors.name}
+              icon="user"
+              variant="outlined"
+            />
 
-        <View style={styles.form}>
-          <Input
-            label="Full Name"
-            placeholder="Enter your full name"
-            value={formData.name}
-            onChangeText={(text) => updateField('name', text)}
-            error={errors.name}
-            icon="user"
-          />
+            {/* Phone Input */}
+            <Input
+              label="Phone Number"
+              placeholder="Enter your phone number"
+              value={formData.phone}
+              onChangeText={(text) => updateField('phone', text)}
+              error={errors.phone}
+              icon="phone"
+              keyboardType="phone-pad"
+              variant="outlined"
+              maxLength={10}
+            />
 
-          <Input
-            label="Phone Number"
-            placeholder="Enter your phone number"
-            value={formData.phone}
-            onChangeText={(text) => updateField('phone', text)}
-            error={errors.phone}
-            icon="phone"
-            keyboardType="phone-pad"
-          />
+            {/* Email Input */}
+            <Input
+              label="Email Address"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChangeText={(text) => updateField('email', text)}
+              error={errors.email}
+              icon="envelope"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              variant="outlined"
+            />
 
-          <Input
-            label="Email"
-            placeholder="Enter your email"
-            value={formData.email}
-            onChangeText={(text) => updateField('email', text)}
-            error={errors.email}
-            icon="envelope"
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
+            {/* GSTIN Input */}
+            <Input
+              label="GSTIN"
+              placeholder="Enter your GSTIN"
+              value={formData.gstin}
+              onChangeText={(text) => updateField('gstin', text)}
+              error={errors.gstin}
+              icon="file-text"
+              autoCapitalize="characters"
+              variant="outlined"
+              maxLength={15}
+            />
 
-          <Input
-            label="GSTIN"
-            placeholder="Enter your GSTIN"
-            value={formData.gstin}
-            onChangeText={(text) => updateField('gstin', text)}
-            error={errors.gstin}
-            icon="file-text"
-            autoCapitalize="characters"
-          />
+            {/* Password Input */}
+            <Input
+              label="Password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChangeText={(text) => updateField('password', text)}
+              error={errors.password}
+              icon="lock"
+              secureTextEntry
+              showPassword={showPassword}
+              onTogglePassword={() => setShowPassword(!showPassword)}
+              variant="outlined"
+            />
 
-          <Input
-            label="Password"
-            placeholder="Enter your password"
-            value={formData.password}
-            onChangeText={(text) => updateField('password', text)}
-            error={errors.password}
-            icon="lock"
-            secureTextEntry
-          />
+            {/* Confirm Password Input */}
+            <Input
+              label="Confirm Password"
+              placeholder="Re-enter your password"
+              value={formData.confirmPassword}
+              onChangeText={(text) => updateField('confirmPassword', text)}
+              error={errors.confirmPassword}
+              icon="lock"
+              secureTextEntry
+              showPassword={showConfirmPassword}
+              onTogglePassword={() => setShowConfirmPassword(!showConfirmPassword)}
+              variant="outlined"
+            />
 
-          <Input
-            label="Confirm Password"
-            placeholder="Re-enter your password"
-            value={formData.confirmPassword}
-            onChangeText={(text) => updateField('confirmPassword', text)}
-            error={errors.confirmPassword}
-            icon="lock"
-            secureTextEntry
-          />
+            {/* Signup Button */}
+            <Button
+              title="Create Account"
+              onPress={handleSignup}
+              loading={loading}
+              gradient={true}
+              fullWidth
+              icon="user-plus"
+              iconPosition="right"
+              style={styles.signupButton}
+            />
 
-          <Button
-            title="Sign Up"
-            onPress={handleSignup}
-            loading={loading}
-            style={styles.signupButton}
-          />
-
-          <View style={styles.loginContainer}>
-            <Text style={styles.loginText}>Already have an account? </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-              <Text style={styles.loginLink}>Login</Text>
-            </TouchableOpacity>
+            {/* Login Link */}
+            <View style={styles.loginContainer}>
+              <Text style={styles.loginText}>Already have an account? </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Login')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.loginLink}>Sign In</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 };
 
@@ -205,30 +253,55 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  header: {
+    paddingTop: Platform.OS === 'ios' ? SIZES.space12 : SIZES.space8,
+    paddingBottom: SIZES.space6,
+    paddingHorizontal: SIZES.containerPadding,
+    borderBottomLeftRadius: SIZES.radiusXXL,
+    borderBottomRightRadius: SIZES.radiusXXL,
+    ...SHADOWS.large,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: SIZES.radiusFull,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: SIZES.space4,
+  },
+  headerContent: {
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: SIZES.xxxl,
+    fontWeight: FONTS.weights.bold,
+    color: COLORS.white,
+    marginBottom: SIZES.space2,
+  },
+  headerSubtitle: {
+    fontSize: SIZES.md,
+    color: COLORS.white,
+    opacity: 0.9,
+  },
   scrollContent: {
     flexGrow: 1,
+    paddingTop: SIZES.space6,
+    paddingBottom: SIZES.space8,
+  },
+  formCard: {
+    backgroundColor: COLORS.surface,
+    marginHorizontal: SIZES.containerPadding,
+    borderRadius: SIZES.radiusXL,
     padding: SIZES.paddingLarge,
-    paddingTop: 60,
-  },
-  header: {
-    marginBottom: SIZES.marginLarge * 2,
-  },
-  title: {
-    fontSize: SIZES.huge,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: SIZES.marginSmall,
-  },
-  subtitle: {
-    fontSize: SIZES.lg,
-    color: COLORS.textSecondary,
+    ...SHADOWS.medium,
   },
   form: {
     width: '100%',
   },
   signupButton: {
-    marginTop: SIZES.marginLarge,
-    marginBottom: SIZES.marginLarge,
+    marginTop: SIZES.space4,
+    marginBottom: SIZES.space6,
   },
   loginContainer: {
     flexDirection: 'row',
@@ -242,7 +315,7 @@ const styles = StyleSheet.create({
   loginLink: {
     fontSize: SIZES.base,
     color: COLORS.primary,
-    fontWeight: '600',
+    fontWeight: FONTS.weights.bold,
   },
 });
 

@@ -55,10 +55,12 @@ const styles = StyleSheet.create({
     marginBottom: SIZES.margin,
     overflow: 'hidden',
     ...SHADOWS.medium,
+    flexDirection: 'row',
+    minHeight: 140,
   },
   imageContainer: {
-    width: '100%',
-    height: 180,
+    width: 120,
+    height: 140,
     position: 'relative',
   },
   image: {
@@ -82,6 +84,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: SIZES.padding,
+    justifyContent: 'space-between',
   },
   name: {
     fontSize: SIZES.base,
@@ -89,15 +92,16 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     marginBottom: SIZES.marginSmall,
     height: 40,
+    lineHeight: 20,
   },
   ratingContainer: {
-    marginBottom: SIZES.marginSmall,
+    marginBottom: 'auto',
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    marginTop: SIZES.marginSmall,
+    alignItems: 'center',
+    marginTop: 'auto',
   },
   price: {
     fontSize: SIZES.xl,
@@ -111,8 +115,8 @@ const styles = StyleSheet.create({
   },
   addButton: {
     backgroundColor: COLORS.primary,
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',

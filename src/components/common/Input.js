@@ -1,5 +1,5 @@
-// components/common/Input.jsx (Stable version)
-import React, { useState } from 'react';
+// components/common/Input.jsx (Pure Component - No Internal State)
+import React, { memo } from 'react';
 import { 
   View, 
   TextInput, 
@@ -10,16 +10,16 @@ import {
 import { FontAwesome } from '@expo/vector-icons';
 import { COLORS, SIZES, SHADOWS, FONTS } from '../../constants/theme';
 
-const Input = ({
+const Input = memo(({
   label,
   placeholder,
   value,
   onChangeText,
   secureTextEntry = false,
+  showPassword = false, // Parent controls this now
+  onTogglePassword, // Parent handles toggle
   error,
   icon,
-  rightIcon,
-  onRightIconPress,
   keyboardType = 'default',
   autoCapitalize = 'none',
   editable = true,
@@ -29,11 +29,9 @@ const Input = ({
   containerStyle,
   helperText,
   maxLength,
-  variant = 'default',
+  variant = 'outlined',
 }) => {
-  const [isSecure, setIsSecure] = useState(secureTextEntry);
-  const [isFocused, setIsFocused] = useState(false);
-
+  // Get variant style
   const getVariantStyle = () => {
     switch (variant) {
       case 'filled':
@@ -47,110 +45,88 @@ const Input = ({
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {label && (
-        <Text style={[styles.label, isFocused && styles.labelFocused, error && styles.labelError]}>
+      {/* Static Label */}
+      {label ? (
+        <Text style={[styles.label, error && styles.labelError]}>
           {label}
         </Text>
-      )}
+      ) : null}
 
-      <View
-        style={[
-          styles.inputContainer,
-          getVariantStyle(),
-          isFocused && styles.inputFocused,
-          error && styles.inputError,
-          !editable && styles.inputDisabled,
-        ]}
-      >
-        {icon && (
+      {/* Input Container */}
+      <View style={[styles.inputContainer, getVariantStyle(), error && styles.inputError]}>
+        {/* Left Icon */}
+        {icon ? (
           <View style={styles.iconContainer}>
-            <FontAwesome 
-              name={icon} 
-              size={20} 
-              color={isFocused ? COLORS.primary : COLORS.gray500} 
-            />
+            <FontAwesome name={icon} size={20} color={COLORS.gray500} />
           </View>
-        )}
+        ) : null}
 
+        {/* Text Input */}
         <TextInput
           style={[
             styles.input, 
             multiline && styles.multiline, 
             icon && styles.inputWithLeftIcon,
-            (secureTextEntry || rightIcon) && styles.inputWithRightIcon,
+            secureTextEntry && styles.inputWithRightIcon,
             style
           ]}
           placeholder={placeholder}
           placeholderTextColor={COLORS.gray400}
           value={value}
           onChangeText={onChangeText}
-          secureTextEntry={isSecure}
+          secureTextEntry={secureTextEntry && !showPassword}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           editable={editable}
           multiline={multiline}
           numberOfLines={numberOfLines}
           maxLength={maxLength}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
           autoCorrect={false}
-          autoComplete="off"
-          returnKeyType="done"
+          underlineColorAndroid="transparent"
         />
 
-        {maxLength && value && (
+        {/* Character Count */}
+        {maxLength && value ? (
           <Text style={styles.charCount}>
             {value.length}/{maxLength}
           </Text>
-        )}
+        ) : null}
 
-        {secureTextEntry && (
+        {/* Eye Icon for Password */}
+        {secureTextEntry && onTogglePassword ? (
           <TouchableOpacity
             style={styles.eyeIcon}
-            onPress={() => setIsSecure(!isSecure)}
+            onPress={onTogglePassword}
             activeOpacity={0.7}
           >
             <FontAwesome
-              name={isSecure ? 'eye-slash' : 'eye'}
+              name={showPassword ? 'eye' : 'eye-slash'}
               size={20}
               color={COLORS.gray500}
             />
           </TouchableOpacity>
-        )}
-
-        {rightIcon && !secureTextEntry && (
-          <TouchableOpacity
-            style={styles.rightIconContainer}
-            onPress={onRightIconPress}
-            activeOpacity={0.7}
-          >
-            <FontAwesome
-              name={rightIcon}
-              size={20}
-              color={COLORS.gray500}
-            />
-          </TouchableOpacity>
-        )}
+        ) : null}
       </View>
 
-      {(error || helperText) && (
+      {/* Helper Text or Error */}
+      {(error || helperText) ? (
         <View style={styles.helperContainer}>
-          {error && (
+          {error ? (
             <FontAwesome 
               name="exclamation-circle" 
               size={14} 
               color={COLORS.danger} 
               style={styles.helperIcon}
             />
-          )}
+          ) : null}
           <Text style={[styles.helperText, error && styles.errorText]}>
             {error || helperText}
           </Text>
         </View>
-      )}
+      ) : null}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -162,9 +138,6 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginBottom: SIZES.space2,
     marginLeft: SIZES.space1,
-  },
-  labelFocused: {
-    color: COLORS.primary,
   },
   labelError: {
     color: COLORS.danger,
@@ -192,17 +165,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     paddingHorizontal: SIZES.space4,
   },
-  inputFocused: {
-    borderColor: COLORS.primary,
-    ...SHADOWS.small,
-  },
   inputError: {
     borderColor: COLORS.danger,
     backgroundColor: COLORS.dangerBg,
-  },
-  inputDisabled: {
-    backgroundColor: COLORS.gray100,
-    opacity: 0.6,
   },
   input: {
     flex: 1,
@@ -233,11 +198,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  rightIconContainer: {
-    padding: SIZES.space2,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   charCount: {
     fontSize: SIZES.xs,
     color: COLORS.textTertiary,
@@ -261,5 +221,7 @@ const styles = StyleSheet.create({
     color: COLORS.danger,
   },
 });
+
+Input.displayName = 'Input';
 
 export default Input;

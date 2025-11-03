@@ -76,7 +76,7 @@ export const BANNER_IMAGES = [
 export const CATEGORIES = [
   { id: 1, name: 'All', icon: 'th-large' },
   { id: 2, name: 'Electronics', icon: 'laptop' },
-  { id: 3, name: 'Furniture', icon: 'couch' },
+  { id: 3, name: 'Furniture', icon: 'home' },
   { id: 4, name: 'Accessories', icon: 'plug' },
 ];
 
